@@ -134,7 +134,7 @@ test('five overlapping messages are all kept', async () => {
   let log: Log = []
   await Promise.all(
     [0, 1, 2, 3, 4].map(async i => {
-      await new Promise(r => setTimeout(r, 5 - i))
+      for (let turn = 0; turn < 5 - i; turn += 1) await Promise.resolve()
       log = addMessage(log, { time: '', from: 'orch', to: 'orch', text: String(i) })
     }),
   )
