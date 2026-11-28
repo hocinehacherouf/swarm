@@ -31,13 +31,13 @@ export function layout(s: Scene): Layout {
   // the orchestrator ends 2 px above the top picture's bottom edge
   const orchestrator = { x: (width - ow) / 2, y: TOP_ROWS * row - 2 - ORCH_H, w: ow, h: ORCH_H }
 
-  // finished agents give way first, oldest first; a running agent is dropped only when none is left to drop
+  // finished agents give way first, oldest first; a running or failed one is dropped only when none is left to drop
   const room = Math.max(0, Math.floor((width - 2 * PAD + GAP) / (CARD_MIN + GAP)))
   let over = s.agents.length - room
-  const kept = s.agents.filter(a => a.state === 'running' || over-- <= 0)
+  const kept = s.agents.filter(a => a.state !== 'done' || over-- <= 0)
   const shown = kept.slice(0, room)
   const dropped = s.agents.filter(a => !shown.includes(a))
-  const lost = dropped.some(a => a.state === 'running')
+  const lost = dropped.some(a => a.state !== 'done')
   const folded = s.done + dropped.length
   const pill = lost
     ? `+${dropped.length} more agent${dropped.length > 1 ? 's' : ''}`

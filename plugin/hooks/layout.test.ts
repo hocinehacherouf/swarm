@@ -43,7 +43,7 @@ test('an empty scene has no card, no pill and fits', async () => {
 })
 
 test('at 60 columns finished agents fold into the pill first and everything still fits', async () => {
-  const l = layout(scene({ columns: 60, agents: [agent(1, 'done'), agent(2), agent(3, 'failed'), agent(4), agent(5, 'done'), agent(6)] }))
+  const l = layout(scene({ columns: 60, agents: [agent(1, 'done'), agent(2), agent(3, 'done'), agent(4), agent(5, 'done'), agent(6)] }))
   expect(l.cards.map(c => c.id)).toEqual(['a2', 'a4', 'a6'])
   expect(l.pill).toBe('✓ 3 done')
   expect(l.fits).toBe(true)
@@ -94,4 +94,18 @@ test('a pane too short for the cards does not fit', async () => {
 
 test('messages never exceed the log', async () => {
   expect(layout(scene({ messages: messages(2) })).messages).toBe(2)
+})
+
+test('a failed agent keeps its card and is never counted as done', async () => {
+  // 60 columns leave room for three cards: the two finished agents give way, the failed one stays
+  const l = layout(scene({ columns: 60, agents: [agent(1, 'failed'), agent(2, 'done'), agent(3, 'done'), agent(4), agent(5)] }))
+  expect(l.cards.map(c => c.id)).toEqual(['a1', 'a4', 'a5'])
+  expect(l.pill).toBe('✓ 2 done')
+  expect(l.fits).toBe(true)
+})
+
+test('a failed agent left without a card sends the pane to the text tree', async () => {
+  const l = layout(scene({ columns: 60, agents: [agent(1, 'failed'), agent(2), agent(3), agent(4)] }))
+  expect(l.fits).toBe(false)
+  expect(l.pill).toBe('+1 more agent')
 })

@@ -10,9 +10,13 @@ export function checkNames(names: readonly string[]): void {
   for (const name of names) if (!NAME.test(name)) throw new Error(`bad picture name: ${name}`)
 }
 
-// The folder of one session under the temporary folder; the id becomes a single path segment.
-export function sessionDir(tmp: string | undefined, sessionId: string): string {
-  const base = (tmp || '/tmp').replace(/\/+$/, '')
+const SHARED = /^\/(var\/)?tmp\/?$/
+
+// The folder of one session; the id becomes a single path segment. A temporary folder every user
+// of the machine can write to is passed over for a per-user one: a name there could be taken first.
+export function sessionDir(env: { tmp?: string; runtime?: string; home?: string }, sessionId: string): string {
+  const own = env.tmp && !SHARED.test(env.tmp) ? env.tmp : env.runtime || (env.home ? env.home + '/.cache' : '')
+  const base = (own || '/tmp').replace(/\/+$/, '')
   return `${base}/swarm-${sessionId.replace(/[^A-Za-z0-9_-]/g, '_')}`
 }
 
@@ -64,7 +68,8 @@ export async function findConverter($: EngineInterface): Promise<Converter | nul
 }
 
 export async function workDir($: EngineInterface): Promise<string> {
-  return sessionDir(await $.env.get('TMPDIR'), await $.session.id())
+  const [tmp, runtime, home] = await Promise.all([$.env.get('TMPDIR'), $.env.get('XDG_RUNTIME_DIR'), $.env.get('HOME')])
+  return sessionDir({ tmp, runtime, home }, await $.session.id())
 }
 
 export async function toPng(

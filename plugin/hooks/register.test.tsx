@@ -1,7 +1,8 @@
 import { expect, test } from 'claude-code/testing'
 
 import { LINK_ROWS, TOP_ROWS } from './layout'
-import { DEFAULTS, firstLine, parseCommand } from './register'
+import { DEFAULTS, parseCommand } from './register'
+import { firstLine } from './scene'
 
 const PANE = {
   plugin: 'swarm',

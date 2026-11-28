@@ -1,5 +1,6 @@
 import type { AgentInfo } from 'claude-code'
 import type { AgentView, DemoEvent, Log, LogEntry, MessageView, ModelKey, Scene, SceneInput } from '../types'
+import { cut } from './tree'
 
 const MAX_CARDS = 6
 const MAX_LOG = 50
@@ -18,9 +19,7 @@ export function modelLabel(id: string | undefined): string {
 
 /** One line of at most `max` characters: whitespace collapsed, cut with an ellipsis. */
 export function oneLine(text: string, max: number): string {
-  const t = String(text).replace(/\s+/g, ' ').trim()
-  if (t.length <= max) return t
-  return max < 1 ? '' : t.slice(0, max - 1) + '…'
+  return max < 1 ? '' : cut(text, max)
 }
 
 /** "#12 Export endpoint" gives ref "#12"; anything else keeps its text and gets the running number. */
@@ -29,7 +28,7 @@ export function parseTitle(description: string, fallback: number): { ref: string
   return m ? { ref: m[1]!, title: m[2]! } : { ref: '#' + fallback, title: description }
 }
 
-const firstLine = (text: string | undefined) => String(text ?? '').split('\n').map(l => l.trim()).find(Boolean) ?? ''
+export const firstLine = (text: string | undefined): string => String(text ?? '').split('\n').map(l => l.trim()).find(Boolean) ?? ''
 
 export function toAgentView(info: AgentInfo, order: number): AgentView {
   const state = info.status === 'completed' ? 'done' : info.status === 'failed' || info.status === 'killed' ? 'failed' : 'running'

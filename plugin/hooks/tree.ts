@@ -27,5 +27,9 @@ export function textTree(s: Scene): string[] {
     out.push('Messages')
     for (const m of s.messages.slice(-SHOWN)) out.push(cut(`${m.time} ${m.from} → ${m.to}  ${m.text}`, WIDTH))
   }
-  return out.map(l => (Array.from(l).length > WIDTH ? cut(l, WIDTH) : l))
+  // every line is cleaned, its indentation kept
+  return out.map(l => {
+    const indent = /^ */.exec(l)?.[0] ?? ''
+    return indent + cut(l, WIDTH - indent.length)
+  })
 }

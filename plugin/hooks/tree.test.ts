@@ -69,3 +69,8 @@ test('cut collapses blanks and control characters and counts characters, not cod
   expect(cut('abcdef', 4)).toBe('abc…')
   expect(cut('😀😀😀😀', 3)).toBe('😀😀…')
 })
+
+test('no line lets a control character through, short or long', async () => {
+  const lines = textTree(scene({ notice: 'bad\x1b[31mnotice', agents: [{ id: 'a', ref: '#1', title: '#1 T', role: 'x', model: 'other', sub: 'ro\x07le', activity: '', fill: 0, state: 'running' }] }))
+  for (const line of lines) expect(/[\x00-\x1f\x7f-\x9f]/.test(line), line).toBe(false)
+})

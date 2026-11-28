@@ -44,9 +44,12 @@ test('a name that is not [a-z0-9-]+ is refused', () => {
 })
 
 test('the session folder is one segment under the temporary folder', () => {
-  expect(sessionDir('/var/folders/t/', 'abc-1')).toBe('/var/folders/t/swarm-abc-1')
-  expect(sessionDir(undefined, 'abc')).toBe('/tmp/swarm-abc')
-  expect(sessionDir('', 'abc')).toBe('/tmp/swarm-abc')
-  expect(sessionDir('/tmp', '../../etc/x y')).toBe('/tmp/swarm-______etc_x_y')
-  expect(sessionDir('/tmp', '/abs')).toBe('/tmp/swarm-_abs')
+  expect(sessionDir({ tmp: '/var/folders/t/' }, 'abc-1')).toBe('/var/folders/t/swarm-abc-1')
+  expect(sessionDir({ tmp: '/var/folders/t' }, '../../etc/x y')).toBe('/var/folders/t/swarm-______etc_x_y')
+  expect(sessionDir({ tmp: '/var/folders/t' }, '/abs')).toBe('/var/folders/t/swarm-_abs')
+  // a temporary folder shared by every user is passed over for a per-user one
+  expect(sessionDir({ tmp: '/tmp', runtime: '/run/user/1000', home: '/home/me' }, 'abc')).toBe('/run/user/1000/swarm-abc')
+  expect(sessionDir({ tmp: '/var/tmp/', home: '/home/me' }, 'abc')).toBe('/home/me/.cache/swarm-abc')
+  expect(sessionDir({ home: '/home/me' }, 'abc')).toBe('/home/me/.cache/swarm-abc')
+  expect(sessionDir({}, 'abc')).toBe('/tmp/swarm-abc')
 })

@@ -8,7 +8,7 @@ Nothing is pushed unless you ask. The orchestrator shows its plan and waits for 
 
 - Claude Code 2.1.332 or later. The mod API is early access: it can change between Claude Code releases, and the pane may need a fix after an update.
 - A terminal that draws pictures, for the graph: kitty, Ghostty, iTerm2 3.5 or later, WezTerm. In any other terminal the pane shows a text tree instead.
-- On Linux, `rsvg-convert` (package `librsvg2-bin` on Debian and Ubuntu). macOS uses its built-in `sips`. Without a converter the pane shows the text tree.
+- On Linux, `rsvg-convert` (package `librsvg2-bin` on Debian and Ubuntu). macOS uses its built-in `sips`. Without a converter the pane shows the text tree; after installing one, restart the session.
 
 ## Install
 
@@ -61,7 +61,7 @@ To hand it a ticket from another session, use Claude Code's cross-session messag
 | Reviewing a builder's or an expert's work | reviewer | Opus, medium |
 | The orchestrator itself | | Opus, medium |
 
-After a failure, one retry one row up, then it asks you. xhigh, max and Fable are only used when you ask. The choice is a judgment by the orchestrator and can be wrong: that is why the plan is shown first. Change the orchestrator's own model with `/model` and `/effort`, between batches.
+After a failure it proposes one retry on the next row down, as a new plan line, then it asks you. xhigh, max and Fable are only used when you ask. The choice is a judgment by the orchestrator and can be wrong: that is why the plan is shown first. Change the orchestrator's own model with `/model` and `/effort`, between batches.
 
 ## Commands
 
@@ -75,8 +75,8 @@ For a hard limit on parallel agents, set `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS=5
 ## What the mod does on your machine
 
 - It draws the pane from the agents of the current session and the messages the orchestrator sends them.
-- It builds SVG drawings and turns them into pictures with `sips` (macOS) or `rsvg-convert` (Linux). It starts that converter and nothing else.
-- It writes only to a temporary folder of the system.
+- It builds SVG drawings and turns them into pictures with `sips` (macOS) or `rsvg-convert` (Linux). The only processes it starts are that converter, through `/bin/sh`, and `which` to find it.
+- It writes its drawings to a work folder of its own: the system's temporary folder, or a per-user folder where the temporary one is shared by every user. It keeps two settings (`flow` and `cell`) in the plugin's store.
 - It makes no network call, declares no host and has no runtime dependency.
 
 ## Contributing

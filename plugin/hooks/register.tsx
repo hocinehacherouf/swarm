@@ -4,7 +4,7 @@ import type { Hot, Log, Scene } from '../types'
 import { drawBottom, drawLinks, drawTop } from './draw'
 import { FRAMES, LINK_ROWS, TOP_ROWS, layout } from './layout'
 import { findConverter, toPng, workDir } from './render'
-import { addMessage, buildScene, demoEvents } from './scene'
+import { addMessage, buildScene, demoEvents, firstLine } from './scene'
 import { textTree } from './tree'
 
 const PANE = 'swarm'
@@ -15,7 +15,7 @@ const TICK_MS = 100
 export const DEFAULTS = { flow: 5, cell: 2.25 }
 
 const NO_PICTURES = 'The graph needs a terminal that draws pictures.'
-const NO_CONVERTER = 'No picture converter found: install rsvg-convert to see the graph.'
+const NO_CONVERTER = 'No picture converter found: install rsvg-convert and restart the session to see the graph.'
 const TOO_SMALL = 'The pane is too small for the graph.'
 const FAILED = 'The picture converter failed.'
 
@@ -43,10 +43,6 @@ export function parseCommand(args: string): Command {
   return { kind: 'bad', text: USAGE }
 }
 
-export function firstLine(text: string | undefined): string {
-  return String(text ?? '').split('\n').find(line => line.trim() !== '')?.trim() ?? ''
-}
-
 const order = new Map<string, number>() // agent id -> spawn order
 const names = new Map<string, string>() // an agent's name -> its id, for messages sent to it by name
 const demo = new Map<string, AgentInfo>()
@@ -62,9 +58,10 @@ let pictures: { top: string; bottom: string; links: string[] } = { top: '', bott
 let failed = '' // the drawings the converter last failed on: not tried again until they change
 let busy = false, again = false, dirty = false, started = false, opened = false, mounted = false, running = false
 let ticks = 0, frame = 0, burst = 0, demoAt = -1
+let timer: { cancel: () => void } | undefined
 
 function number(id: string): number {
-  if (!order.has(id)) order.set(id, order.size + 1)
+  if (!order.has(id)) order.set(id, Math.max(0, ...order.values()) + 1)
   return order.get(id) ?? 0
 }
 
@@ -175,7 +172,14 @@ function playDemo($: EngineInterface): void {
       }
     }
   }
-  if (at > 400) demoAt = -1
+  if (at > 260) {
+    // the simulated agents leave with their messages and their numbers
+    demoAt = -1
+    for (const id of demo.keys()) order.delete(id)
+    demo.clear()
+    log = log.filter(entry => !entry.from.startsWith('demo-') && !entry.to.startsWith('demo-'))
+    dirty = true
+  }
 }
 
 // Ten ticks a second: the demo's script, the state check, a message's comet, then the slow flow.
@@ -212,7 +216,15 @@ function start($: EngineInterface): void {
   if (started) return
   started = true
   void load($).catch(() => {})
-  $.clock.every(TICK_MS, () => { tick($) })
+  timer = $.clock.every(TICK_MS, () => { tick($) })
+}
+
+// A closed pane costs nothing: no timer, no state check, no converter.
+function stop(): void {
+  timer?.cancel()
+  timer = undefined
+  started = false
+  mounted = false
 }
 
 async function open($: EngineInterface): Promise<void> {
@@ -270,6 +282,11 @@ export const register: Register = on => {
     try {
       void message($, e.agentId, e.parentAgentId ?? 'orch', firstLine(e.text) || e.status, e.agentId, 'up').catch(() => {})
     } catch {}
+    return next(e)
+  }).catch(($, e, next) => next(e))
+
+  on('ui.close', ($, e, next) => {
+    if (e.id === PANE) stop()
     return next(e)
   }).catch(($, e, next) => next(e))
 
