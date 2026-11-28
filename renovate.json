@@ -1,0 +1,39 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "labels": [
+    "dependencies"
+  ],
+  "packageRules": [
+    {
+      "description": "Majors: one PR per dependency.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "update: major"
+      ]
+    },
+    {
+      "description": "One PR of non-major updates per manager. The pinned Claude Code in plugin.yml is bumped by hand with the change that needs it.",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "groupName": "{{manager}} non-major",
+      "groupSlug": "{{manager}}-non-major",
+      "addLabels": [
+        "update: minor"
+      ]
+    }
+  ],
+  "platformAutomerge": false
+}
