@@ -229,8 +229,9 @@ function stop(): void {
 
 async function open($: EngineInterface): Promise<void> {
   start($)
-  opened = true
   await $.ui.open({ id: PANE, title: 'swarm', backgroundColor: BACKGROUND })
+  // set once it is open: a pane that could not open is tried again at the next agent
+  opened = true
 }
 
 export const register: Register = on => {

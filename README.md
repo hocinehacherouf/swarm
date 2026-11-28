@@ -4,6 +4,8 @@ A Claude Code plugin that turns one session into an orchestrator of ticket-worki
 
 Nothing is pushed unless you ask. The orchestrator shows its plan and waits for your go before it starts any agent.
 
+This is an early version. Each agent and the pane have been run on small repositories; expect rough edges on a first real batch of tickets, and please report them.
+
 ## Requirements
 
 - Claude Code 2.1.332 or later. The mod API is early access: it can change between Claude Code releases, and the pane may need a fix after an update.
@@ -71,6 +73,22 @@ After a failure it proposes one retry on the next row down, as a new plan line, 
 - `/swarm cell <ratio>` sets the height of a terminal cell over its width (default 2.25). Change it if you see gaps between the pictures.
 
 For a hard limit on parallel agents, set `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS=5` before you start. The orchestrator also keeps to 5 by itself.
+
+## What it costs
+
+Every agent lists its tools, so it starts with a small context: about 14,000 tokens in a session where a default agent starts at 43,000. The method and the figures are in [docs/agent-start-cost.md](docs/agent-start-cost.md).
+
+Measured on a toy repository with Claude Code 2.1.332, as total tokens per agent:
+
+| Step | Tokens |
+|---|---|
+| The orchestrator plans five tickets and waits for the go | 17,000 |
+| A scout explores and reports | 18,000 to 27,000 |
+| A builder fixes a small bug, test first | 19,000 |
+| An expert fixes a harder bug and explains its design | 23,000 |
+| A reviewer checks a branch | 19,000 |
+
+These are floors: a real ticket in a real codebase costs more. Your own start cost depends on how many tools, MCP servers and skills your session loads.
 
 ## What the mod does on your machine
 
