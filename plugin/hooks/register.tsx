@@ -310,22 +310,22 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, ($, e) => {
-    const table = $.ui.resolve(e)
-    const { Box, Text } = table
-    const Image = 'Image' in table ? table.Image : undefined
     start($)
     const columns = Math.max(20, Math.min(255, e.props?.bodyColumns ?? 60))
     const rows = Math.max(8, Math.min(255, e.props?.scroll?.bodyRows ?? 30))
-    const can = e.surface === 'terminal' && Image !== undefined
+    // only the terminal's table of elements has pictures
+    const can = e.surface === 'terminal'
     if (columns !== size.columns || rows !== size.rows || can !== canDraw) {
       size = { columns, rows }
       canDraw = can
       dirty = true
     }
-    if (shown.kind === 'tree') {
+    if (e.surface !== 'terminal' || shown.kind !== 'graph') {
+      const { Box, Text } = $.ui.resolve(e)
+      if (shown.kind !== 'tree') return <Text dimColor>swarm</Text>
       return <Box flexDirection="column">{shown.lines.map(line => <Text>{line}</Text>)}</Box>
     }
-    if (shown.kind === 'none' || !Image) return <Text dimColor>swarm</Text>
+    const { Box, Image } = $.ui.resolve(e)
     mounted = true
     return (
       <Box flexDirection="column">

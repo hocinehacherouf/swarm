@@ -20,6 +20,7 @@ jobs:
           persist-credentials: false
           # Full history, to check that a tag points at a commit of main.
           fetch-depth: 0
+      # main only takes commits that passed the required checks, so a tag on main needs no second run of them.
       - name: Check that the tagged commit is on main
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
       - name: Check that the tag matches the plugin version
@@ -30,14 +31,9 @@ jobs:
             exit 1
           fi
 
-  checks:
-    needs: verify
-    permissions:
-      contents: read
-    uses: ./.github/workflows/plugin.yml
 
   publish:
-    needs: [verify, checks]
+    needs: verify
     runs-on: ubuntu-26.04
     permissions:
       contents: write

@@ -38,7 +38,7 @@ One Claude Code plugin, in `plugin/`: an orchestrator agent, four worker agents 
 ## Versions and releases
 
 - The version is written once, in `plugin/.claude-plugin/plugin.json` (SemVer). The marketplace entry carries no version; CI fails if it does.
-- To release: bump the version in a pull request, merge it, then push the tag `vX.Y.Z` on main. The release workflow checks the tag against the version, re-runs the checks and publishes a GitHub release with generated notes.
+- To release: bump the version in a pull request, merge it, then push the tag `vX.Y.Z` on main. The release workflow checks that the tag is on main and matches the version, then publishes a GitHub release with generated notes.
 - CI pins Claude Code (`@anthropic-ai/claude-code` in `.github/workflows/plugin.yml`) to the version the mod was built against. The pin moves in the same pull request as any change that needs a newer version.
 - Every workflow has read-only `permissions` at the top, actions pinned to a full commit SHA with the version in a comment, `step-security/harden-runner` as first step, checkout with `persist-credentials: false`, and no path filter on a required check.
 
