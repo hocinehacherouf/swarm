@@ -1,0 +1,14 @@
+{
+  "name": "swarm",
+  "owner": {
+    "name": "Hocine Hacherouf"
+  },
+  "description": "The swarm plugin for Claude Code",
+  "plugins": [
+    {
+      "name": "swarm",
+      "source": "./plugin",
+      "description": "Orchestrate ticket-working agents from one Claude Code session and watch them in a live pane"
+    }
+  ]
+}
