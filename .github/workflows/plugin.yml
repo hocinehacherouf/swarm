@@ -1,0 +1,48 @@
+name: Plugin
+
+on:
+  push:
+    branches: [main]
+  # No path filter: the job is a required check, and a required check that never runs blocks the PR.
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          # A new host fails the job: the run insights (link in this step's log) show the blocked call.
+          # Node from setup-node, Claude Code from the npm registry.
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            release-assets.githubusercontent.com:443
+            registry.npmjs.org:443
+            nodejs.org:443
+            results-receiver.actions.githubusercontent.com:443
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          # No package.json and no lockfile: there is nothing to cache.
+          package-manager-cache: false
+      # The pin is the version the mod was built against; it moves with any change that needs a newer one.
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.332 # zizmor: ignore[adhoc-packages] exact pin, no lockfile exists
+      - run: claude plugin validate . --strict
+      - run: claude plugin validate plugin --strict
+      - run: claude plugin test plugin
+      - run: node scripts/check-agents.mjs
+      - name: Check that the marketplace entry carries no version
+        run: |
+          if jq -e 'any(.plugins[]; has("version"))' .claude-plugin/marketplace.json >/dev/null; then
+            echo "The version lives in plugin/.claude-plugin/plugin.json only." >&2
+            exit 1
+          fi
