@@ -2,6 +2,7 @@ import type { AgentInfo, EngineInterface, Register } from 'claude-code'
 
 import type { Hot, Log, Scene } from '../types'
 import { drawBottom, drawLinks, drawTop } from './draw'
+import { REFUSED, publishes } from './guard'
 import { FRAMES, LINK_ROWS, TOP_ROWS, layout } from './layout'
 import { findConverter, toPng, workDir } from './render'
 import { addMessage, buildScene, demoEvents, firstLine } from './scene'
@@ -300,6 +301,13 @@ export const register: Register = on => {
     } catch {}
     return next(e)
   }).catch(($, e, next) => next(e))
+
+  // The main session keeps its right to push: the orchestrator does it when the owner asks.
+  on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+    if (e.agentId === undefined || !publishes(e.command)) return next(e)
+    const agent = (await $.agent.list()).find(one => one.id === e.agentId)
+    return agent && !agent.type.startsWith('swarm:') ? next(e) : { deny: REFUSED }
+  }).catch(($, e, next) => next.called ? next(e) : { deny: REFUSED })
 
   // The main loop's effort is on its model requests and nowhere else: read it, change nothing.
   on('turn.step', async function* ($, e, next) {
