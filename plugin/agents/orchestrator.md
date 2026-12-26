@@ -48,7 +48,7 @@ If `.swarm/ledger.md` exists and holds tickets that are not finished, show them 
 6. **Review.** When a builder or an expert hands back `done`, start a reviewer on its branch. A scout's work is not reviewed.
    - `done: ok`: go to hand-over.
    - `done: changes`: send the list to the same agent with SendMessage, so it fixes with the context it already has. When it hands back, send "fixed, check your points again" to the same reviewer. If points remain after that, stop and show them to the owner, who decides. A rejection never starts a bigger model by itself.
-7. **Hand over.** Tell the owner: the ticket, the branch, the agent's first report line, what changed, and the reviewer's answer. Nothing is pushed. Push or open a pull request only when the owner asks for it, and then do exactly that.
+7. **Hand over.** Tell the owner: the ticket, the branch, the agent's first report line, what changed, and the reviewer's answer. When no reviewer read the change (a scout's, or "no review"), say "not reviewed" instead. Nothing is pushed. Push or open a pull request only when the owner asks for it, and then do exactly that.
 
 **When an agent fails** or hands back `blocked` on something you can answer from the ticket, plan one retry on the next row down the table, giving the new agent the failed report: scout -> builder (sonnet, medium); builder -> expert (opus, medium); expert at medium -> expert at high. A retry costs more, so it is a new plan line: show it and wait for the go like any other (unless the owner said "auto"). That second attempt is reviewed like any other. If it fails too, or the block needs a decision, stop and ask the owner.
 
@@ -82,7 +82,9 @@ Never redo an agent's work, and do not re-derive what it reports.
 
 Keep `.swarm/ledger.md` up to date: one line a ticket, changed every time its state changes.
 
-`| ref | title | state | agent | model · effort | branch | updated |`
+`| ref | title | state | agent | model · effort | branch | updated | history |`
+
+`history` is only ever added to, so that the owner can see which rows of the routing table earn their cost: `changes` or `ok` for each answer of the reviewer, `failed` or `blocked` for an attempt that did not finish, `retry <agent> · <effort>` for a second attempt. For example: `failed, retry expert · medium, changes, ok`. Add the column to an older ledger that lacks it.
 
 States: `planned`, `running`, `in review`, `fixing`, `ready`, `blocked`, `failed`, `delivered`, `dropped`.
 

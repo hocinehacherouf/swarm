@@ -35,7 +35,7 @@ claude --agent swarm:orchestrator
 
 It waits. It never picks a ticket by itself. Give it one or several: an issue number, a URL or plain text. It rates each ticket, shows one plan line per ticket with the reason, and waits for your go. You can correct a line first ("#14 on opus", "leave #15"). Say "auto" to skip the wait for the rest of the session.
 
-Agents that edit work in their own worktree, on their own branch, and commit locally. A reviewer checks the work of a builder or an expert. When a ticket is ready, the orchestrator gives you the branch, a summary and the reviewer's answer. You push.
+Agents that edit work in their own worktree, on their own branch, and commit locally. A reviewer checks the work of a builder or an expert. When a ticket is ready, the orchestrator gives you the branch, a summary and the reviewer's answer, or "not reviewed" for a scout's change. You push.
 
 You can add a ticket while others run. At most 5 agents run at once; the rest wait.
 
@@ -95,6 +95,7 @@ These are floors: a real ticket in a real codebase costs more. Your own start co
 - It draws the pane from the agents of the current session and the messages the orchestrator sends them.
 - It builds SVG drawings and turns them into pictures with `sips` (macOS) or `rsvg-convert` (Linux). The only processes it starts are that converter, through `/bin/sh`, and `which` to find it.
 - It writes its drawings to a work folder of its own: the system's temporary folder, or a per-user folder where the temporary one is shared by every user. It keeps two settings (`flow` and `cell`) in the plugin's store.
+- It refuses `git push` and most `gh` commands when a swarm agent runs them; your own session is not affected. It reads the command's text, so it stops mistakes and simple injections, not a determined script. For a hard barrier, start the session without GitHub credentials.
 - It makes no network call, declares no host and has no runtime dependency.
 
 ## Contributing
